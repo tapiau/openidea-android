@@ -44,6 +44,8 @@ import {
   type PhoneStatus,
 } from "./route";
 import { usePhoneRecovery } from "./session";
+import { canOpenServer, forgetServer, savedServer } from "./server";
+import { ServerScreen } from "./ServerScreen";
 import { detachView, isWindow, PhoneWindows, sameRoute, type PhoneWindow } from "./windows";
 import {
   isPairedDesktop,
@@ -70,6 +72,7 @@ type Screen =
   | { kind: "projects" }
   | { kind: "connections"; hostId?: string }
   | { kind: "add" }
+  | { kind: "server"; url?: string }
   | { kind: "folder"; host: PhoneHost; session: PhoneSession };
 
 type Operation = { message: string; retry: () => void; host?: PhoneHost; error?: string; initializing?: boolean };
@@ -89,7 +92,10 @@ export function PhoneGate({
   const [windows] = useState(() => new PhoneWindows());
   const [catalog, setCatalog] = useState<Catalog>(emptyCatalog);
   const history = useRef(catalog);
-  const [screen, setScreen] = useState<Screen>({ kind: "loading" });
+  const [screen, setScreen] = useState<Screen>(() => {
+    const url = canOpenServer() ? savedServer() : null;
+    return url ? { kind: "server", url } : { kind: "loading" };
+  });
   const [covered, setCovered] = useState(false);
   const [picker, setPicker] = useState(false);
   const [operation, setOperation] = useState<Operation>();
@@ -622,7 +628,7 @@ export function PhoneGate({
     }
     const { hosts } = update(withHosts(initial, status));
     forgetPhoneProject();
-    setScreen(hosts.length ? { kind: "projects" } : { kind: "add" });
+    setScreen((s) => (s.kind === "server" ? s : hosts.length ? { kind: "projects" } : { kind: "add" }));
   });
   useEffect(() => {
     if (!unpairNotice) return;
@@ -798,7 +804,7 @@ export function PhoneGate({
     if (!showing) return false;
     if (isPopupOpen()) return backFromPopup();
     if (operation?.initializing) return true;
-    if (screen.kind === "add") {
+    if (screen.kind === "add" || screen.kind === "server") {
       const up = gate.current?.querySelector<HTMLButtonElement>("[data-back]");
       if (!up) return false;
       up.click();
@@ -962,6 +968,16 @@ export function PhoneGate({
               <AddConnection
                 onCancel={catalog.hosts.length ? () => showConnections() : undefined}
                 onConnected={paired}
+                onServer={canOpenServer() ? () => setScreen({ kind: "server" }) : undefined}
+              />
+            )}
+            {screen.kind === "server" && (
+              <ServerScreen
+                url={screen.url}
+                onBack={() => {
+                  forgetServer();
+                  setScreen(catalog.hosts.length ? { kind: "projects" } : { kind: "add" });
+                }}
               />
             )}
             {screen.kind === "folder" && (
