@@ -16532,5 +16532,9 @@
   "Keep All": "全部保留",
   "Undo File": "撤销此文件",
   "Keep File": "保留此文件",
-  "More Agent Review Actions": "更多代理审查操作"
+  "More Agent Review Actions": "更多代理审查操作",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "请确认 openidea-server --web 正在运行，例如在本设备的 Termux 中。",
+  "Server address": "服务器地址",
+  "Connect to Server": "连接到服务器",
+  "Open the workbench of openidea-server --web, for example in Termux on this device.": "打开 openidea-server --web 的工作台，例如在本设备的 Termux 中运行的服务器。"
 }

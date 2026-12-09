@@ -9790,5 +9790,10 @@
   "Keep All": "Keep All",
   "Undo File": "Undo File",
   "Keep File": "Keep File",
-  "More Agent Review Actions": "More Agent Review Actions"
+  "More Agent Review Actions": "More Agent Review Actions",
+  "Connect": "Connect",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "Make sure openidea-server --web is running, for example in Termux on this device.",
+  "Server address": "Server address",
+  "Connect to Server": "Connect to Server",
+  "Open the workbench of openidea-server --web, for example in Termux on this device.": "Open the workbench of openidea-server --web, for example in Termux on this device."
 }
