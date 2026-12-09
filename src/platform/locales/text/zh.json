@@ -15587,5 +15587,9 @@
   "Django verbatim block": "Django verbatim 块",
   "Django with block": "Django with 块",
   "Show full method signatures": "显示完整方法签名",
-  "Show the method name and return type in the parameter info popup.": "在形参信息弹出窗口中显示方法名和返回类型。"
+  "Show the method name and return type in the parameter info popup.": "在形参信息弹出窗口中显示方法名和返回类型。",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "请确认 openidea-server --web 正在运行，例如在本设备的 Termux 中。",
+  "Server address": "服务器地址",
+  "Connect to Server": "连接到服务器",
+  "Open the workbench of openidea-server --web, for example in Termux on this device.": "打开 openidea-server --web 的工作台，例如在本设备的 Termux 中运行的服务器。"
 }

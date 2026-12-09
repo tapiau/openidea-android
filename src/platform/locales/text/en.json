@@ -8802,5 +8802,10 @@
   "Django verbatim block": "Django verbatim block",
   "Django with block": "Django with block",
   "Show full method signatures": "Show full method signatures",
-  "Show the method name and return type in the parameter info popup.": "Show the method name and return type in the parameter info popup."
+  "Show the method name and return type in the parameter info popup.": "Show the method name and return type in the parameter info popup.",
+  "Connect": "Connect",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "Make sure openidea-server --web is running, for example in Termux on this device.",
+  "Server address": "Server address",
+  "Connect to Server": "Connect to Server",
+  "Open the workbench of openidea-server --web, for example in Termux on this device.": "Open the workbench of openidea-server --web, for example in Termux on this device."
 }
