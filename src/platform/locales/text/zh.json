@@ -15289,5 +15289,9 @@
   "Saves the conversation's prompts, replies and tool calls to a Markdown file on this machine.": "将对话中的提示词、回复和工具调用保存到本机的 Markdown 文件。",
   "Conversation exported": "对话已导出",
   "Cannot export conversation": "无法导出对话",
-  "This task has no messages to export": "此任务没有可导出的消息"
+  "This task has no messages to export": "此任务没有可导出的消息",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "请确认 openidea-server --web 正在运行，例如在本设备的 Termux 中。",
+  "Server address": "服务器地址",
+  "Connect to Server": "连接到服务器",
+  "Open the workbench of openidea-server --web, for example in Termux on this device.": "打开 openidea-server --web 的工作台，例如在本设备的 Termux 中运行的服务器。"
 }

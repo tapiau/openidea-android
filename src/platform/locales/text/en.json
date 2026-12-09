@@ -8510,5 +8510,10 @@
   "Saves the conversation's prompts, replies and tool calls to a Markdown file on this machine.": "Saves the conversation's prompts, replies and tool calls to a Markdown file on this machine.",
   "Conversation exported": "Conversation exported",
   "Cannot export conversation": "Cannot export conversation",
-  "This task has no messages to export": "This task has no messages to export"
+  "This task has no messages to export": "This task has no messages to export",
+  "Connect": "Connect",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "Make sure openidea-server --web is running, for example in Termux on this device.",
+  "Server address": "Server address",
+  "Connect to Server": "Connect to Server",
+  "Open the workbench of openidea-server --web, for example in Termux on this device.": "Open the workbench of openidea-server --web, for example in Termux on this device."
 }

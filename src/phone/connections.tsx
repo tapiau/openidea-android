@@ -163,8 +163,10 @@ function PairingHelp({ onDismiss }: { onDismiss: () => void }) {
 interface ConnectProps {
   onCancel?: () => void;
   onConnected: (session: PhoneSession) => void;
+  /** Android only: opens an OpenIDEA server's own web workbench (`./server.ts`). */
+  onServer?: () => void;
 }
-export function AddConnection({ onCancel, onConnected }: ConnectProps) {
+export function AddConnection({ onCancel, onConnected, onServer }: ConnectProps) {
   const t = useTx();
   const [ssh, setSsh] = useState(false);
   const [manual, setManual] = useState(false);
@@ -466,6 +468,14 @@ export function AddConnection({ onCancel, onConnected }: ConnectProps) {
                       setError("");
                     }}
                   />
+                  {onServer && (
+                    <Choice
+                      icon="remote"
+                      title={t("Connect to Server")}
+                      detail={t("Open the workbench of openidea-server --web, for example in Termux on this device.")}
+                      onClick={onServer}
+                    />
+                  )}
                   <Choice icon="help" title={t("Where do I find my QR code?")} onClick={() => setHelp(true)} />
                 </div>
               </>
