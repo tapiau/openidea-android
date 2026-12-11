@@ -25,6 +25,22 @@ class MainActivity : TauriActivity() {
     }
   }
 
+  // A server address this activity was started with, until the page takes it: openidea-dex in
+  // Termux runs `am start -n ai.l0ng.openidea.mobile/.MainActivity -d <url with token>`.
+  @Volatile private var launchUrl: String? = null
+
+  private fun takeLaunch(intent: Intent?) {
+    val url = intent?.dataString ?: return
+    // Any app can send this intent: only a server on this device is taken.
+    if (Regex("^http://(127\\.0\\.0\\.1|localhost)(:\\d+)?(/.*)?$").matches(url)) launchUrl = url
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    takeLaunch(intent)
+    if (launchUrl != null) webViewRef?.evaluateJavascript("window.dispatchEvent(new Event('openidea:android-launch'))", null)
+  }
+
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     webViewRef = webView
@@ -36,6 +52,9 @@ class MainActivity : TauriActivity() {
         if (!url.startsWith("http://") && !url.startsWith("https://")) return
         startActivity(Intent(this@MainActivity, ServerActivity::class.java).putExtra(ServerActivity.EXTRA_URL, url))
       }
+
+      @JavascriptInterface
+      fun takeLaunchUrl(): String = (launchUrl ?: "").also { launchUrl = null }
     }, "OpenIdeaAndroid")
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
@@ -51,6 +70,7 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    if (savedInstanceState == null) takeLaunch(intent)
 
     // Extend the WebView behind the transparent status bar so project header gradients flow
     // seamlessly to the top edge, while injecting the exact top inset into CSS (--android-safe-top).

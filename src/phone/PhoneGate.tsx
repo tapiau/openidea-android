@@ -45,7 +45,7 @@ import {
   type PhoneStatus,
 } from "./route";
 import { usePhoneRecovery } from "./session";
-import { canOpenServer, forgetServer, savedServer } from "./server";
+import { canOpenServer, forgetServer, LAUNCH_EVENT, savedServer, takeLaunchServer } from "./server";
 import { ServerScreen } from "./ServerScreen";
 import { detachView, isWindow, PhoneWindows, sameRoute, type PhoneWindow } from "./windows";
 import {
@@ -73,7 +73,7 @@ type Screen =
   | { kind: "projects" }
   | { kind: "connections"; hostId?: string }
   | { kind: "add" }
-  | { kind: "server"; url?: string }
+  | { kind: "server"; url?: string; launch?: number }
   | { kind: "folder"; host: PhoneHost; session: PhoneSession };
 
 type Operation = { message: string; retry: () => void; host?: PhoneHost; error?: string; initializing?: boolean };
@@ -94,7 +94,7 @@ export function PhoneGate({
   const [catalog, setCatalog] = useState<Catalog>(emptyCatalog);
   const history = useRef(catalog);
   const [screen, setScreen] = useState<Screen>(() => {
-    const url = canOpenServer() ? savedServer() : null;
+    const url = canOpenServer() ? (takeLaunchServer() ?? savedServer()) : null;
     return url ? { kind: "server", url } : { kind: "loading" };
   });
   const [covered, setCovered] = useState(false);
@@ -663,6 +663,14 @@ export function PhoneGate({
     setScreen((s) => (s.kind === "server" ? s : hosts.length ? { kind: "projects" } : { kind: "add" }));
   });
   useEffect(() => {
+    const launched = () => {
+      const url = takeLaunchServer();
+      if (url) setScreen({ kind: "server", url, launch: Date.now() });
+    };
+    window.addEventListener(LAUNCH_EVENT, launched);
+    return () => window.removeEventListener(LAUNCH_EVENT, launched);
+  }, []);
+  useEffect(() => {
     if (!unpairNotice) return;
     const timer = window.setTimeout(() => setUnpairNotice(""), 6000);
     return () => window.clearTimeout(timer);
@@ -1086,6 +1094,7 @@ export function PhoneGate({
             )}
             {screen.kind === "server" && (
               <ServerScreen
+                key={screen.launch}
                 url={screen.url}
                 onBack={() => {
                   forgetServer();
