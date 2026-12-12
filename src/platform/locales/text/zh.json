@@ -15293,5 +15293,7 @@
   "Make sure openidea-server --web is running, for example in Termux on this device.": "请确认 openidea-server --web 正在运行，例如在本设备的 Termux 中。",
   "Server address": "服务器地址",
   "Connect to Server": "连接到服务器",
-  "Open the workbench of openidea-server --web, for example in Termux on this device.": "打开 openidea-server --web 的工作台，例如在本设备的 Termux 中运行的服务器。"
+  "Open the workbench of openidea-server --web, for example in Termux on this device.": "打开 openidea-server --web 的工作台，例如在本设备的 Termux 中运行的服务器。",
+  "Starting openidea-server in Termux…": "正在 Termux 中启动 openidea-server…",
+  "Can't reach {where}": "无法连接 {where}"
 }
