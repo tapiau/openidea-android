@@ -71,9 +71,9 @@ tar -xzf /sdcard/Download/openidea-termux.tar.gz -C "$PREFIX"
 openidea-dex                           # prints "Access URL with token: http://127.0.0.1:8080/?token=…"
 ```
 
-In the app, under **Or connect to an OpenIDEA server**, enter that URL with its token and select
-**Connect to Server**. The app goes back to it on every start. Back returns to the app's own
-screen, where **Use Another Server or Computer** forgets the server.
+In the app, select **Connect to Server**, enter that URL with its token in **Server address**, and
+select **Connect**. The app goes back to it on every start. Back from the workbench returns to the
+**Connect to Server** screen; its back arrow forgets the server.
 
 When that server is on the device (`127.0.0.1` or `localhost`) and doesn't answer, the app starts
 `openidea-dex --no-app` in Termux through Termux's `RUN_COMMAND` intent (`MainActivity.kt`), as a
