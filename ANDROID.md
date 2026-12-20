@@ -91,9 +91,9 @@ it. With a keyboard, press Ctrl+C as on a computer; on the touch screen, tap **C
 keys above the on-screen keyboard, then **c**. To start the server without opening the app, run
 `openidea-dex --no-app`.
 
-If the app doesn't open, for example because Termux wasn't on the screen, open it yourself. Under
-**Or connect to an OpenIDEA server**, paste the URL that `openidea-dex` prints after
-`Access URL with token:`, and select **Connect to Server**. To copy the URL in Termux, long-press
+If the app doesn't open, for example because Termux wasn't on the screen, open it yourself. Select
+**Connect to Server**, paste the URL that `openidea-dex` prints after `Access URL with token:` into
+**Server address**, and select **Connect**. To copy the URL in Termux, long-press
 it. The token stays the same every time you start the server.
 
 If the server can't be started or reached, the app shows **Connect** (try again) and **Use
