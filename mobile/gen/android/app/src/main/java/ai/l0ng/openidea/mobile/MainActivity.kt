@@ -16,7 +16,7 @@ class MainActivity : TauriActivity() {
   private var webViewRef: WebView? = null
   private var topInsetDp: Float = 0f
   /** Immersive full screen (Settings › Full Screen on Android), kept when the app comes back. */
-  var immersive = false
+  var immersiveFullScreen = false
 
   fun applyTopInset() {
     val webView = webViewRef ?: return
@@ -41,7 +41,7 @@ class MainActivity : TauriActivity() {
 
   override fun onWindowFocusChanged(hasFocus: Boolean) {
     super.onWindowFocusChanged(hasFocus)
-    if (hasFocus && immersive) SystemBarsPlugin.applyImmersive(this, true)
+    if (hasFocus && immersiveFullScreen) SystemBarsPlugin.applyImmersive(this, true)
   }
 
   override fun onNewIntent(intent: Intent) {
