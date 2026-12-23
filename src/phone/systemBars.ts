@@ -1,6 +1,20 @@
 import { invokeRuntime } from "@/platform/tauriCore";
 import { subscribeTheme } from "@/platform/themeWatch";
 
+/** How the Android app uses the screen: inside the system bars, or immersive without them. */
+export type AndroidFullScreen = "bars" | "immersive";
+
+const FULL_SCREEN_KEY = "openidea.androidFullScreen";
+
+export function androidFullScreen(): AndroidFullScreen {
+  return localStorage.getItem(FULL_SCREEN_KEY) === "immersive" ? "immersive" : "bars";
+}
+
+export async function setAndroidFullScreen(mode: AndroidFullScreen): Promise<void> {
+  localStorage.setItem(FULL_SCREEN_KEY, mode);
+  await invokeRuntime("phone_immersive", { immersive: mode === "immersive" });
+}
+
 /** The Android activity owns the area outside the webview, including the status and navigation bars. */
 export function installAndroidSystemBars(): () => void {
   if (!navigator.userAgent.includes("Android")) return () => {};
@@ -20,6 +34,8 @@ export function installAndroidSystemBars(): () => void {
     });
   };
   update();
+  // The activity starts with the system bars shown.
+  if (androidFullScreen() === "immersive") void setAndroidFullScreen("immersive").catch(() => {});
   const stopTheme = subscribeTheme(update);
   const observer = new MutationObserver(update);
   // Gates mount under #root, full-screen sheets are portalled into body.

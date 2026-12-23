@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.view.View
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -14,6 +16,11 @@ import app.tauri.plugin.Plugin
 @InvokeArg
 class SystemBarsArgs {
   lateinit var color: List<Int>
+}
+
+@InvokeArg
+class ImmersiveArgs {
+  var immersive: Boolean = false
 }
 
 @TauriPlugin
@@ -34,6 +41,26 @@ class SystemBarsPlugin(private val activity: Activity) : Plugin(activity) {
       controller.isAppearanceLightNavigationBars = light
       (activity as? MainActivity)?.applyTopInset()
       invoke.resolve()
+    }
+  }
+
+  @Command
+  fun setImmersive(invoke: Invoke) {
+    val args = invoke.parseArgs(ImmersiveArgs::class.java)
+    activity.runOnUiThread {
+      (activity as? MainActivity)?.immersive = args.immersive
+      applyImmersive(activity, args.immersive)
+      invoke.resolve()
+    }
+  }
+
+  companion object {
+    /** Hides the status and navigation bars (the taskbar in Samsung DeX); a swipe shows them for a moment. */
+    fun applyImmersive(activity: Activity, immersive: Boolean) {
+      val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+      controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+      if (immersive) controller.hide(WindowInsetsCompat.Type.systemBars())
+      else controller.show(WindowInsetsCompat.Type.systemBars())
     }
   }
 }
