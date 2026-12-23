@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { invokeRuntime } from "@/platform/tauriCore";
-import { installAndroidSystemBars } from "./systemBars";
+import { androidFullScreen, installAndroidSystemBars, setAndroidFullScreen } from "./systemBars";
 
 vi.mock("@/platform/tauriCore", () => ({ invokeRuntime: vi.fn().mockResolvedValue(null) }));
 
@@ -10,6 +10,26 @@ describe("Android system bars", () => {
     vi.mocked(invokeRuntime).mockClear();
     document.body.style.backgroundColor = "";
     document.documentElement.removeAttribute("data-theme");
+    localStorage.clear();
+  });
+
+  it("shows the system bars by default and remembers immersive full screen", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Android");
+    expect(androidFullScreen()).toBe("bars");
+    installAndroidSystemBars()();
+    expect(invokeRuntime).not.toHaveBeenCalledWith("phone_immersive", expect.anything());
+
+    await setAndroidFullScreen("immersive");
+    expect(invokeRuntime).toHaveBeenLastCalledWith("phone_immersive", { immersive: true });
+    expect(androidFullScreen()).toBe("immersive");
+    vi.mocked(invokeRuntime).mockClear();
+    // The next start hides the bars again.
+    installAndroidSystemBars()();
+    expect(invokeRuntime).toHaveBeenCalledWith("phone_immersive", { immersive: true });
+
+    await setAndroidFullScreen("bars");
+    expect(invokeRuntime).toHaveBeenLastCalledWith("phone_immersive", { immersive: false });
+    expect(androidFullScreen()).toBe("bars");
   });
 
   it("updates the native bars on theme changes, not on viewport resizes", async () => {
