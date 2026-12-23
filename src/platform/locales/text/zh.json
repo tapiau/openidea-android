@@ -15593,5 +15593,9 @@
   "Connect to Server": "连接到服务器",
   "Open the workbench of openidea-server --web, for example in Termux on this device.": "打开 openidea-server --web 的工作台，例如在本设备的 Termux 中运行的服务器。",
   "Starting openidea-server in Termux…": "正在 Termux 中启动 openidea-server…",
-  "Can't reach {where}": "无法连接 {where}"
+  "Can't reach {where}": "无法连接 {where}",
+  "Full Screen on Android": "Android 全屏",
+  "Show system bars": "显示系统栏",
+  "Immersive": "沉浸式",
+  "Show system bars keeps the Android status bar and the Samsung DeX taskbar. Immersive hides them; swipe from the edge of the screen to show them for a moment.": "“显示系统栏”会保留 Android 状态栏和 Samsung DeX 任务栏。“沉浸式”会隐藏它们；从屏幕边缘滑动可暂时显示。"
 }
