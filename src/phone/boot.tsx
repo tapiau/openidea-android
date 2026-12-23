@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import { mountWindowRoot } from "../windowBoot";
 import { useProject } from "@/platform/project";
 import type { ProjectInfo } from "@/platform/ipc";
-import { registerWorkbenchBanner } from "@/workbench/contributions";
+import { registerSettingsPage, registerWorkbenchBanner } from "@/workbench/contributions";
+import { lazyComponent } from "@/ui";
 import { applyThemeAttributes, prefersLight, STARTUP_THEME_KEY, subscribeScheme } from "@/workbench/theme";
 import { PhoneRecoveryBanner } from "./PhoneRecoveryBanner";
 import { PhoneGate } from "./PhoneGate";
@@ -30,6 +31,16 @@ export function bootPhone(): void {
   setCommandsRunElsewhere(true);
   if (import.meta.env.DEV) void import("./devEval").then((m) => m.installPhoneEval());
   registerWorkbenchBanner({ id: "phone.recovery", component: PhoneRecoveryBanner });
+  if (navigator.userAgent.includes("Android")) {
+    registerSettingsPage({
+      id: "appearance.androidFullScreen",
+      title: "Full Screen on Android",
+      group: "Appearance & Behavior",
+      order: 3,
+      keywords: ["full screen", "immersive", "status bar", "system bars", "taskbar", "dex"],
+      component: lazyComponent(() => import("./FullScreenSettingsPage").then((m) => m.FullScreenSettingsPage)),
+    });
+  }
   mountWindowRoot(PhoneApp);
 }
 

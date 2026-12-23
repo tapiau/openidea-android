@@ -951,6 +951,24 @@ async fn phone_system_bars(app: AppHandle, color: [u8; 3]) -> Reply<()> {
     }
 }
 
+/// Hides Android's system bars (immersive full screen) or shows them again.
+#[tauri::command]
+async fn phone_immersive(app: AppHandle, immersive: bool) -> Reply<()> {
+    #[cfg(target_os = "android")]
+    {
+        use tauri::plugin::PluginHandle;
+        app.state::<PluginHandle<tauri::Wry>>()
+            .run_mobile_plugin_async("setImmersive", json!({ "immersive": immersive }))
+            .await
+            .map_err(|e| failure("unavailable", e))
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = (app, immersive);
+        Ok(())
+    }
+}
+
 #[cfg(target_os = "android")]
 fn system_bars_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("system-bars")
@@ -1003,7 +1021,8 @@ pub fn run() {
             ssh::phone_ssh_probe,
             ssh::phone_ssh_pair,
             remote_invoke,
-            phone_system_bars
+            phone_system_bars,
+            phone_immersive
         ])
         .run(tauri::generate_context!())
         .expect("error while running the OpenIDEA phone app");

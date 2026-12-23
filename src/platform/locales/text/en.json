@@ -8517,5 +8517,9 @@
   "Connect to Server": "Connect to Server",
   "Open the workbench of openidea-server --web, for example in Termux on this device.": "Open the workbench of openidea-server --web, for example in Termux on this device.",
   "Starting openidea-server in Termux…": "Starting openidea-server in Termux…",
-  "Can't reach {where}": "Can't reach {where}"
+  "Can't reach {where}": "Can't reach {where}",
+  "Full Screen on Android": "Full Screen on Android",
+  "Show system bars": "Show system bars",
+  "Immersive": "Immersive",
+  "Show system bars keeps the Android status bar and the Samsung DeX taskbar. Immersive hides them; swipe from the edge of the screen to show them for a moment.": "Show system bars keeps the Android status bar and the Samsung DeX taskbar. Immersive hides them; swipe from the edge of the screen to show them for a moment."
 }

@@ -15,6 +15,8 @@ import androidx.core.view.WindowInsetsCompat
 class MainActivity : TauriActivity() {
   private var webViewRef: WebView? = null
   private var topInsetDp: Float = 0f
+  /** Immersive full screen (Settings › Full Screen on Android), kept when the app comes back. */
+  var immersive = false
 
   fun applyTopInset() {
     val webView = webViewRef ?: return
@@ -35,6 +37,11 @@ class MainActivity : TauriActivity() {
     val url = intent?.dataString ?: return
     // Any app can send this intent: only a server on this device is taken.
     if (Regex("^http://(127\\.0\\.0\\.1|localhost)(:\\d+)?(/.*)?$").matches(url)) launchUrl = url
+  }
+
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    if (hasFocus && immersive) SystemBarsPlugin.applyImmersive(this, true)
   }
 
   override fun onNewIntent(intent: Intent) {
