@@ -48,7 +48,7 @@ class SystemBarsPlugin(private val activity: Activity) : Plugin(activity) {
   fun setImmersive(invoke: Invoke) {
     val args = invoke.parseArgs(ImmersiveArgs::class.java)
     activity.runOnUiThread {
-      (activity as? MainActivity)?.immersive = args.immersive
+      (activity as? MainActivity)?.immersiveFullScreen = args.immersive
       applyImmersive(activity, args.immersive)
       invoke.resolve()
     }
