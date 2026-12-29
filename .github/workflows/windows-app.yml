@@ -1,0 +1,49 @@
+name: Windows app
+
+# The fork's own unsigned Windows x64 app: a nightly plus the fixes on the windows-build branch.
+# The version stays the nightly's, so the app finds that release's openidea-server for WSL.
+on:
+  push:
+    branches: [windows-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  OPENIDEA_BUILD: ${{ github.sha }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { version: 11 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with: { targets: x86_64-pc-windows-msvc }
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { key: windows-app, cache-on-failure: true }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        shell: bash
+        run: |
+          rm mobile/tauri.conf.json
+          # No updater key here: updater artifacts can't be signed.
+          echo '{"bundle":{"createUpdaterArtifacts":false}}' > "$RUNNER_TEMP/unsigned.json"
+          pnpm exec tauri build --target x86_64-pc-windows-msvc --bundles msi --config "$RUNNER_TEMP/unsigned.json"
+          mkdir out
+          cp target/x86_64-pc-windows-msvc/release/openidea.exe target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi out/
+          (cd out && sha256sum * | tee SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with: { name: openidea-windows-x64, path: out, if-no-files-found: error, retention-days: 30 }
