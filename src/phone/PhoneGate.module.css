@@ -244,6 +244,7 @@
 .notice > span,
 .choice,
 .tip,
+.command code,
 .endpoint,
 .identity strong,
 .directory {

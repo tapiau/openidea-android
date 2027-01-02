@@ -80,6 +80,13 @@ When that server is on the device (`127.0.0.1` or `localhost`) and doesn't answe
 background task: it asks for the `com.termux.permission.RUN_COMMAND` permission once, and Termux
 needs `allow-external-apps = true`, which `openidea-update` sets.
 
+**Launch Server in Termux** in **Add Connection** needs no address (`src/phone/termux.ts`). A second,
+short `RUN_COMMAND` prints the port and the token that `openidea-dex` keeps in `~/.openidea/web-token`.
+Termux (0.109 or later) returns its output through a one-shot `PendingIntent` to a receiver that isn't
+exported (`TermuxAddress.kt`). Only `http://127.0.0.1:<port>/` with that token is accepted. The token
+isn't logged or written to shared storage. Termux sends every result with `RESULT_OK`, so the app
+checks the `err` and `exitCode` in it. The app then reuses the running server or starts it as above.
+
 `mobile/scripts/release.sh` builds both from a pushed HEAD and publishes them as a release of the
 fork (`origin`) named `dex-<commit date>-<commit>`, marked latest; `.github/workflows/android-dex.yml`
 does the same on GitHub for every push to `android-dex`. In Termux, `openidea-update` fetches and

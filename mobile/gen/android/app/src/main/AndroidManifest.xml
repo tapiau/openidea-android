@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- MainActivity.kt: starts openidea-server in Termux when the saved server is on this device. -->
+    <!-- MainActivity.kt: starts openidea-server in Termux on this device and asks for its address.
+         Requested only when the user chooses that or the saved server is on this device. -->
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <queries>
         <package android:name="com.termux" />
@@ -44,6 +45,9 @@
             android:configChanges="orientation|keyboardHidden|keyboard|navigation|screenSize|locale|smallestScreenSize|screenLayout|uiMode|density"
             android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- TermuxAddress.kt: Termux's answer, only through this app's own PendingIntent. -->
+        <receiver android:name=".TermuxAddressReceiver" android:exported="false" />
 
         <provider
           android:name="androidx.core.content.FileProvider"

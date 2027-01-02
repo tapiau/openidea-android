@@ -46,8 +46,10 @@ import {
   type PhoneStatus,
 } from "./route";
 import { usePhoneRecovery } from "./session";
-import { canOpenServer, forgetServer, LAUNCH_EVENT, savedServer, takeLaunchServer } from "./server";
+import { canOpenServer, forgetServer, LAUNCH_EVENT, openServer, savedServer, takeLaunchServer } from "./server";
 import { ServerScreen } from "./ServerScreen";
+import { canLaunchInTermux } from "./termux";
+import { TermuxScreen } from "./TermuxScreen";
 import { detachView, isWindow, PhoneWindows, sameRoute, type PhoneWindow } from "./windows";
 import {
   isPairedDesktop,
@@ -75,6 +77,7 @@ type Screen =
   | { kind: "connections"; hostId?: string }
   | { kind: "add" }
   | { kind: "server"; url?: string; launch?: number }
+  | { kind: "termux" }
   | { kind: "folder"; host: PhoneHost; session: PhoneSession };
 
 type Operation = { message: string; retry: () => void; host?: PhoneHost; error?: string; initializing?: boolean };
@@ -850,7 +853,7 @@ export function PhoneGate({
     if (!showing) return false;
     if (isPopupOpen()) return backFromPopup();
     if (operation?.initializing) return true;
-    if (screen.kind === "add" || screen.kind === "server") {
+    if (screen.kind === "add" || screen.kind === "server" || screen.kind === "termux") {
       const up = gate.current?.querySelector<HTMLButtonElement>("[data-back]");
       if (!up) return false;
       up.click();
@@ -1093,6 +1096,16 @@ export function PhoneGate({
                 onCancel={catalog.hosts.length ? () => showConnections() : undefined}
                 onConnected={paired}
                 onServer={canOpenServer() ? () => setScreen({ kind: "server" }) : undefined}
+                onTermux={canLaunchInTermux() ? () => setScreen({ kind: "termux" }) : undefined}
+              />
+            )}
+            {screen.kind === "termux" && (
+              <TermuxScreen
+                onBack={() => setScreen({ kind: "add" })}
+                onReady={(url) => {
+                  openServer(url);
+                  setScreen({ kind: "server" });
+                }}
               />
             )}
             {screen.kind === "server" && (

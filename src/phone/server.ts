@@ -73,11 +73,18 @@ export function openServer(url: string) {
   bridge()?.openServer(url);
 }
 
-const ON_DEVICE = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//;
+/** Whether `url` is a plain HTTP address on this device. */
+export function isLocalServer(url: string): boolean {
+  try {
+    const { protocol, hostname, username, password } = new URL(url);
+    return protocol === "http:" && !username && !password && (hostname === "127.0.0.1" || hostname === "localhost");
+  } catch {
+    return false;
+  }
+}
 
 /** Whether `url` is a server this app can start in Termux on this device. */
-export const canStartServer = (url: string): boolean =>
-  ON_DEVICE.test(url) && bridge()?.startTermuxServer !== undefined;
+export const canStartServer = (url: string): boolean => isLocalServer(url) && bridge()?.startTermuxServer !== undefined;
 
 /**
  * Starts `openidea-dex` in Termux (`MainActivity.kt`) and waits up to `waitMs` for `url` to answer.

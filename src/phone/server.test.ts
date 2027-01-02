@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canStartServer, normalizeServer, savedServer, serverLabel, startServer, takeLaunchServer } from "./server";
+import {
+  canStartServer,
+  DEFAULT_SERVER,
+  normalizeServer,
+  savedServer,
+  serverLabel,
+  startServer,
+  takeLaunchServer,
+} from "./server";
 
 describe("normalizeServer", () => {
   it("adds http:// to a bare host and port", () => {
@@ -59,6 +67,9 @@ describe("startServer", () => {
     android("started");
     expect(canStartServer("http://127.0.0.1:8080/?token=a")).toBe(true);
     expect(canStartServer("http://localhost/")).toBe(true);
+    expect(canStartServer(DEFAULT_SERVER)).toBe(true);
+    expect(canStartServer("http://127.0.0.1@evil.com/")).toBe(false);
+    expect(canStartServer("not a url")).toBe(false);
     expect(canStartServer("http://box.lan:8080/")).toBe(false);
     expect(canStartServer("http://127.0.0.1.evil.com/")).toBe(false);
     expect(canStartServer("https://127.0.0.1:8080/")).toBe(false);

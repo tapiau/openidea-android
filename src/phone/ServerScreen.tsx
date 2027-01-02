@@ -31,7 +31,7 @@ export function ServerScreen({ url, onBack }: { url?: string; onBack: () => void
     setState("connecting");
     let ok = await reachable(to);
     if (id !== attempt.current) return;
-    if (!ok && canStartServer(to)) {
+    if (!ok && to === savedServer() && canStartServer(to)) {
       setState("starting");
       ok = await startServer(to);
       if (id !== attempt.current) return;

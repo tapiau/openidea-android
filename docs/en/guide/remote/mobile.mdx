@@ -41,6 +41,12 @@ Even on a computer running OpenIDEA, SSH opens the separate server. It can't joi
 
 If a compatible server is stopped, **Start Server and Connect** starts it for this user only after confirmation. This doesn't install a startup service. If SSH isn't available, use **P2P** instead.
 
+## Launch a server on an Android device
+
+On Android, **Launch Server in Termux** in **Add Connection** opens a workbench whose server runs on the device itself, in [Termux](https://termux.dev). It needs Termux 0.109 or later with the OpenIDEA server installed in it.
+
+The first time, Android asks whether OpenIDEA may run commands in Termux: tap **Allow**. OpenIDEA connects to the server if it is already running, or starts it. You don't need to copy an address or a token. If something is missing, the screen says what to do; fix it, then tap **Try Again**. The other connection types don't need Termux.
+
 ## Open and switch projects
 
 On a new server, tap **Open Folder**, browse to a directory, and tap **Open Folder** again. A project can open in Restricted Mode. Only trust a project if you trust its contents.

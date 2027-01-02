@@ -83,7 +83,7 @@ function Tip({ children }: { children: ReactNode }) {
   );
 }
 
-function SetupCommand({ command }: { command: string }) {
+export function SetupCommand({ command }: { command: string }) {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   async function copy() {
@@ -165,8 +165,10 @@ interface ConnectProps {
   onConnected: (session: PhoneSession) => void;
   /** Android only: opens an OpenIDEA server's own web workbench (`./server.ts`). */
   onServer?: () => void;
+  /** Android only: starts the server in Termux on this device (`./termux.ts`). */
+  onTermux?: () => void;
 }
-export function AddConnection({ onCancel, onConnected, onServer }: ConnectProps) {
+export function AddConnection({ onCancel, onConnected, onServer, onTermux }: ConnectProps) {
   const t = useTx();
   const [ssh, setSsh] = useState(false);
   const [manual, setManual] = useState(false);
@@ -474,6 +476,14 @@ export function AddConnection({ onCancel, onConnected, onServer }: ConnectProps)
                       title={t("Connect to Server")}
                       detail={t("Open the workbench of openidea-server --web, for example in Termux on this device.")}
                       onClick={onServer}
+                    />
+                  )}
+                  {onTermux && (
+                    <Choice
+                      icon="terminal"
+                      title={t("Launch Server in Termux")}
+                      detail={t("Run the workbench on this device. Needs the Termux app.")}
+                      onClick={onTermux}
                     />
                   )}
                   <Choice icon="help" title={t("Where do I find my QR code?")} onClick={() => setHelp(true)} />

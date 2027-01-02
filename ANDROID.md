@@ -80,6 +80,13 @@ openidea-dex
 When the server is ready, `openidea-dex` opens the OpenIDEA app, already connected to it. The
 workbench opens. Open or clone a project in your Termux home folder, for example `~/projects`.
 
+You can also start from the app: on its first screen, select **Launch Server in Termux**. Android
+asks whether OpenIDEA may run commands in Termux: select **Allow**. The app then starts the server
+if it isn't running, gets its address and token from Termux, and opens the workbench. If something
+is missing, the app says what to do and offers **Try Again**. This needs Termux 0.109 or later and
+the setup in [Install](#install); with an older Termux, use `openidea-dex`. The other choices on
+that screen don't need Termux and never ask for its permission.
+
 **From then on, just open the OpenIDEA app.** If the server isn't running, the app starts it in
 Termux by itself ("Starting openidea-server in Termux…") and opens the workbench when it's ready.
 The first time it does that, Android asks whether OpenIDEA may run commands in Termux: select
@@ -164,6 +171,8 @@ earlier one, give its tag (the name in the release list, such as `dex-20261212-3
   OpenIDEA may run commands in Termux (Settings › Apps › OpenIDEA › Permissions), and that
   `allow-external-apps = true` is in `~/.termux/termux.properties` (`openidea-update` adds it).
   Or start `openidea-dex` in Termux yourself and select **Connect**.
+- **"Termux didn't send the server's address"**: run `openidea-dex` in Termux. It opens the app,
+  connected. Update Termux if it is older than 0.109.
 - **The page says the token is wrong, or shows 401**: paste the full URL that `openidea-dex` prints,
   including `?token=…`.
 - **The editor doesn't accept typing**: on a touch screen, files open for reading. Connect a mouse

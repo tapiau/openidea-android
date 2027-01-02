@@ -11,6 +11,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
   private var webViewRef: WebView? = null
@@ -67,6 +68,17 @@ class MainActivity : TauriActivity() {
 
       @JavascriptInterface
       fun startTermuxServer(): String = startTermux()
+
+      // `src/phone/termux.ts`: the permission first, then the address of the server on this device.
+      @JavascriptInterface
+      fun askTermuxPermission(): String = when {
+        !hasTermux() -> "no-termux"
+        mayRunInTermux() -> "granted"
+        else -> "asking".also { askToRunInTermux(TERMUX_ADDRESS_REQUEST) }
+      }
+
+      @JavascriptInterface
+      fun requestTermuxUrl(id: String): String = requestTermuxAddress(id)
     }, "OpenIdeaAndroid")
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
@@ -85,41 +97,75 @@ class MainActivity : TauriActivity() {
    * Termux runs it only with `allow-external-apps = true`, which `openidea-update` sets.
    */
   private fun startTermux(): String {
-    try {
-      packageManager.getPackageInfo(TERMUX, 0)
-    } catch (_: PackageManager.NameNotFoundException) {
-      return "no-termux"
-    }
-    if (checkSelfPermission(RUN_COMMAND) != PackageManager.PERMISSION_GRANTED) {
-      runOnUiThread { requestPermissions(arrayOf(RUN_COMMAND), RUN_COMMAND_REQUEST) }
+    if (!hasTermux()) return "no-termux"
+    if (!mayRunInTermux()) {
+      askToRunInTermux(RUN_COMMAND_REQUEST)
       return "permission"
     }
-    val intent = Intent("$TERMUX.RUN_COMMAND")
+    return if (runInTermux(termuxCommand("openidea-dex", "--no-app"))) "started" else "no-termux"
+  }
+
+  /** Asks Termux for the server's address; the page gets the answer as `openidea:android-termux`. */
+  private fun requestTermuxAddress(id: String): String {
+    if (!hasTermux() || !mayRunInTermux()) return "failed"
+    val result = TermuxAddress.expect(this) { answer ->
+      tellTermux(JSONObject().put("id", id).put("status", answer.status).put("url", answer.url))
+    }
+    val command = termuxCommand("sh", "-c", TermuxAddress.SCRIPT).putExtra("$TERMUX.RUN_COMMAND_PENDING_INTENT", result)
+    return if (runInTermux(command)) "requested" else "failed"
+  }
+
+  private fun tellTermux(detail: JSONObject) {
+    val webView = webViewRef ?: return
+    webView.post {
+      webView.evaluateJavascript(
+        "window.dispatchEvent(new CustomEvent('openidea:android-termux', { detail: $detail }))",
+        null,
+      )
+    }
+  }
+
+  private fun hasTermux(): Boolean = try {
+    packageManager.getPackageInfo(TERMUX, 0)
+    true
+  } catch (_: PackageManager.NameNotFoundException) {
+    false
+  }
+
+  private fun mayRunInTermux() = checkSelfPermission(RUN_COMMAND) == PackageManager.PERMISSION_GRANTED
+
+  private fun askToRunInTermux(request: Int) = runOnUiThread { requestPermissions(arrayOf(RUN_COMMAND), request) }
+
+  private fun termuxCommand(program: String, vararg arguments: String) =
+    Intent("$TERMUX.RUN_COMMAND")
       .setClassName(TERMUX, "$TERMUX.app.RunCommandService")
-      .putExtra("$TERMUX.RUN_COMMAND_PATH", "/data/data/$TERMUX/files/usr/bin/openidea-dex")
-      .putExtra("$TERMUX.RUN_COMMAND_ARGUMENTS", arrayOf("--no-app"))
+      .putExtra("$TERMUX.RUN_COMMAND_PATH", "/data/data/$TERMUX/files/usr/bin/$program")
+      .putExtra("$TERMUX.RUN_COMMAND_ARGUMENTS", arrayOf(*arguments))
       .putExtra("$TERMUX.RUN_COMMAND_WORKDIR", "/data/data/$TERMUX/files/home")
       // In the background: a terminal session would need Termux to be allowed to draw over other
       // apps. Termux's notification lists it, and its Exit stops it.
       .putExtra("$TERMUX.RUN_COMMAND_BACKGROUND", true)
-    return try {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
-      "started"
-    } catch (_: RuntimeException) {
-      "no-termux"
-    }
+
+  private fun runInTermux(command: Intent): Boolean = try {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(command) else startService(command)
+    true
+  } catch (_: RuntimeException) {
+    false
   }
 
   @Deprecated("Deprecated in Java")
   override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
     super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-    if (requestCode == RUN_COMMAND_REQUEST && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) startTermux()
+    val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+    if (requestCode == RUN_COMMAND_REQUEST && granted) startTermux()
+    if (requestCode == TERMUX_ADDRESS_REQUEST) tellTermux(JSONObject().put("granted", granted))
   }
 
   private companion object {
     const val TERMUX = "com.termux"
     const val RUN_COMMAND = "com.termux.permission.RUN_COMMAND"
     const val RUN_COMMAND_REQUEST = 7301
+    const val TERMUX_ADDRESS_REQUEST = 7302
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
